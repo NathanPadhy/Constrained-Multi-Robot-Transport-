@@ -6,13 +6,13 @@ A multi-robot motion planning system for cooperative object transport using diff
 
 ## Overview
 
-This project investigates motion planning for **multiple differential-drive robots carrying a shared rigid payload**.
+This project investigates motion planning for multiple differential-drive robots carrying a shared rigid payload.
 
-Unlike independently navigating robots, the robots cannot move arbitrarily because their motion is coupled through the object they are transporting. The planner must account for both the **nonholonomic constraints of each mobile base** and the **geometric constraints imposed by the shared payload**.
+Unlike independently navigating robots, the robots cannot move arbitrarily because their motion is coupled through the object they are transporting. The planner must account for both the nonholonomic constraints of each mobile base and the geometric constraints imposed by the shared payload.
 
-The current system uses **ROS 2** for the robot software stack, **SLAM Toolbox** for localization and mapping, and **OMPL** for kinodynamic motion planning.
+The current system uses ROS 2 for the robot software stack, SLAM Toolbox for localization and mapping, and OMPL for kinodynamic motion planning.
 
-Current work is focused on improving RRT control sampling and investigating whether **reinforcement learning can guide sampling toward more useful controls**.
+Current work is focused on improving RRT control sampling and investigating whether reinforcement learning can guide sampling toward more useful controls.
 
 ---
 
@@ -41,7 +41,17 @@ Each robot uses:
 - ROS 2
 - SLAM Toolbox
 
-to estimate its pose and operate within a shared mapped environment.
+to estimate its pose and operate within a mapped environment.
+
+---
+
+## SLAM Demonstration
+
+<!-- Replace the line below with your uploaded video or GIF -->
+
+**SLAM demonstration video goes here**
+
+[Watch the SLAM demonstration](Unititled.mov)-->
 
 ---
 
@@ -57,7 +67,7 @@ Each differential-drive robot is controlled using:
 - Linear velocity `v`
 - Angular velocity `ω`
 
-For two robots, the control input is:
+For two robots, the full control input is:
 
 ```text
 [v1, ω1, v2, ω2]
