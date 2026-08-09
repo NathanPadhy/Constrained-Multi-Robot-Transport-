@@ -1,27 +1,155 @@
-### 1. Robot Localization and Mapping
+# Constrained Multi-Robot Transport
 
-Each robot uses:
+A kinodynamic motion-planning system for cooperative transport with multiple differential-drive robots using C++, ROS 2, and OMPL.
 
-- Wheel odometry
+---
+
+## Overview
+
+This project investigates motion planning for multiple differential-drive robots carrying a shared rigid payload.
+
+Because each robot is nonholonomic and physically coupled through the payload, independently sampled motions must still satisfy the geometry of the overall system.
+
+The current system uses a centralized **RRT planner in OMPL Control**. Each robot independently samples linear and angular velocity commands, while a constraint layer corrects or rejects incompatible controls before propagation.
+
+The planner can generate constrained trajectories and has reached exact goal states in some runs, but convergence is currently inconsistent. Current research is focused on improving control sampling using reinforcement learning.
+
+---
+
+## Motion Planning
+
+For two robots, the planner uses the state:
+
+```text
+[x1, y1, θ1, x2, y2, θ2]
+```
+
+with independently sampled controls:
+
+```text
+[v1, ω1, v2, ω2]
+```
+
+The planning process is:
+
+```text
+Current State
+     ↓
+Sample Controls
+     ↓
+Constraint Projection
+     ↓
+Propagate System
+     ↓
+Expand RRT
+```
+
+### Constraint Handling
+
+Because both robots carry the same rigid payload, arbitrary independently sampled velocities are not always compatible.
+
+The planner maintains the relative geometry of the robots using a **constraint projection / correction step**. The sampled robot velocities are checked to determine whether they would stretch or compress the payload. Correctable samples are minimally adjusted before propagation, while incompatible samples are rejected.
+
+The planner therefore accounts for:
+
+- Differential-drive nonholonomic motion
+- Fixed relative geometry between robots
+- Shared-payload constraints
+- Independently sampled robot controls
+- Projection and correction of incompatible velocity samples
+
+---
+
+## Current Planner Results
+
+The current OMPL planner can generate constrained trajectories toward a specified multi-robot goal. Some runs converge near or within the goal tolerance, while others remain approximate.
+
+### Non-Exact Planning Run
+
+#### Midway Through Plan
+
+<p align="center">
+  <img src="media/non_exact/half_map.png" alt="Non-exact RRT plan midway" width="300"/>
+</p>
+
+The planner generates valid constrained motion but has not made sufficient progress toward the desired goal configuration.
+
+#### Final Plan
+
+<p align="center">
+  <img src="media/non_exact/final_map.png" alt="Final non-exact RRT plan" width="300"/>
+</p>
+
+Final result of the same run. The trajectory remains valid but does not converge sufficiently close to the requested goal.
+
+---
+
+### Near-Exact / Exact Planning Run
+
+#### Midway Through Plan
+
+<p align="center">
+  <img src="media/exact/half_map.png" alt="Near-exact RRT plan midway" width="300"/>
+</p>
+
+Midway through a stronger planning run, with the robots progressing toward the desired configuration.
+
+#### Final Plan
+
+<p align="center">
+  <img src="media/exact/final_map.png" alt="Final near-exact RRT plan" width="300"/>
+</p>
+
+Final result of the run, showing the planner approaching or reaching the specified multi-robot goal.
+
+The difference between these outcomes motivates the current work on improving the RRT control-sampling strategy.
+
+---
+
+## Current Research Direction
+
+The baseline RRT relies heavily on random control sampling. In the constrained control space, many samples provide little useful progress toward the goal.
+
+I am currently investigating **reinforcement-learning-guided control sampling** to bias the RRT toward more useful controls without replacing the underlying tree-based planner.
+
+```text
+Current State
+     ↓
+RL-Guided Sampling
+     ↓
+Constraint Projection
+     ↓
+Propagation
+     ↓
+RRT Expansion
+```
+
+The next step is to compare learned sampling against the existing random-sampling baseline.
+
+---
+
+## Physical Robot System
+
+<p align="center">
+  <img src="media/robot_platform.png" alt="Differential-drive robot platform" width="300"/>
+</p>
+
+The physical robots use:
+
+- Raspberry Pi running ROS 2
+- Arduino-based motor control
+- Wheel encoders
 - LiDAR
-- ROS 2
-- SLAM Toolbox
 
-to estimate its pose and operate within a mapped environment.
-
-SLAM Toolbox builds an **occupancy map**, where the environment is represented as a grid. In this map, occupied regions correspond to detected obstacles such as walls and objects, while free space represents navigable areas. In the RViz screenshots below, the **red arrows indicate the robot pose**, showing the robot’s estimated position and heading as it moves through the environment.
+The platform is currently used for localization and mapping, with physical multi-robot planner testing planned as the research progresses.
 
 ---
 
-## Robot Platform
+## SLAM and Localization
 
-<img src="media/robot_platform.png" alt="Differential-drive robot platform" width="200"/>
+The robots use wheel odometry, LiDAR, and **SLAM Toolbox** to estimate their pose and build an occupancy map.
 
-Differential-drive mobile robot used for LiDAR, odometry, localization, and mapping experiments.
-
----
-
-## SLAM Demonstration
+An occupancy map represents the environment as a grid of free, occupied, and unknown space. In the RViz screenshots below, the **red arrows show the estimated robot pose and heading**.
 
 [Watch the SLAM demonstration](output.mp4)
 
@@ -30,42 +158,32 @@ Differential-drive mobile robot used for LiDAR, odometry, localization, and mapp
 #### Initial Map
 
 <p align="center">
-  <img src="media/initial_map.png" alt="Initial RViz map" width="300"/>
+  <img src="media/initial_map.png" alt="Initial occupancy map" width="300"/>
 </p>
 
-Initial occupancy map as the robot begins exploring the environment using LiDAR and wheel odometry.
+Initial occupancy map as the robot begins exploring the environment.
 
 #### Mapping and Loop Closure
 
 <p align="center">
-  <img src="media/half_map.png" alt="RViz map during loop closure" width="300"/>
+  <img src="media/half_map.png" alt="Occupancy map during mapping" width="300"/>
 </p>
 
-As the robot moves through the environment, SLAM Toolbox updates the occupancy map and uses loop closures to reduce accumulated drift and improve map consistency. The red arrows show the estimated robot pose during mapping.
+As the robot moves, the map develops and loop closures help correct accumulated localization drift.
 
 #### Final Map
 
 <p align="center">
-  <img src="media/final_map.png" alt="Final RViz map" width="300"/>
+  <img src="media/final_map.png" alt="Final occupancy map" width="300"/>
 </p>
 
-Final occupancy map after the mapping run, showing the explored environment with improved alignment and detail.
+Final occupancy map after the environment has been explored.
 
 ---
 
-### 2. Multi-Robot State
+## Tech Stack
 
-The planner represents the configuration of both robots using their planar poses:
-
-- Robot 1: `(x1, y1, θ1)`
-- Robot 2: `(x2, y2, θ2)`
-
-Each differential-drive robot is controlled using:
-
-- Linear velocity `v`
-- Angular velocity `ω`
-
-For two robots, the full control input is:
-
-```text
-[v1, ω1, v2, ω2]
+- **Planning:** C++, OMPL, OMPL Control
+- **Robotics:** ROS 2, MoveIt 2, SLAM Toolbox
+- **Development:** Linux/Ubuntu, CMake, Git, MATLAB
+- **Hardware:** Raspberry Pi, Arduino, LiDAR, wheel encoders
