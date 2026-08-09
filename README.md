@@ -1,37 +1,3 @@
-# Constrained Multi-Robot Transport
-
-A multi-robot motion planning system for cooperative object transport using differential-drive mobile robots, ROS 2, and OMPL.
-
----
-
-## Overview
-
-This project investigates motion planning for multiple differential-drive robots carrying a shared rigid payload.
-
-Unlike independently navigating robots, the robots cannot move arbitrarily because their motion is coupled through the object they are transporting. The planner must account for both the nonholonomic constraints of each mobile base and the geometric constraints imposed by the shared payload.
-
-The current system uses ROS 2 for the robot software stack, SLAM Toolbox for localization and mapping, and OMPL for kinodynamic motion planning.
-
-Current work is focused on improving RRT control sampling and investigating whether reinforcement learning can guide sampling toward more useful controls.
-
----
-
-## Current System
-
-- 2 differential-drive mobile robots
-- ROS 2-based robot software
-- LiDAR and wheel-odometry SLAM
-- Centralized kinodynamic planning
-- OMPL control-based RRT
-- Independently sampled robot linear and angular velocities
-- Nonholonomic motion constraints
-- Shared-payload geometric constraints
-- C++ planner implementation
-
----
-
-## How It Works
-
 ### 1. Robot Localization and Mapping
 
 Each robot uses:
@@ -47,11 +13,27 @@ to estimate its pose and operate within a mapped environment.
 
 ## SLAM Demonstration
 
-<!-- Replace the line below with your uploaded video or GIF -->
+[Watch the SLAM demonstration](output.mp4)
 
-**SLAM demonstration video goes here**
+### Mapping Progression
 
-[Watch the SLAM demonstration](output.mp4)-->
+#### Initial Map
+
+![Initial RViz Map](media/initial_map.png)
+
+Initial LiDAR and odometry data as the robot begins mapping the environment.
+
+#### Mapping and Loop Closure
+
+![RViz Mapping Progress](media/half_map.png)
+
+As the robot moves through the environment, SLAM Toolbox updates the map and uses loop closures to correct accumulated drift and improve map consistency.
+
+#### Final Map
+
+![Final RViz Map](media/final_map.png)
+
+Final map after completing the mapping run, showing the full explored environment with improved alignment and detail.
 
 ---
 
