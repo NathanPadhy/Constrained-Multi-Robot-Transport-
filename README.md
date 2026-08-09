@@ -128,62 +128,10 @@ The next step is to compare learned sampling against the existing random-samplin
 
 ---
 
-## Physical Robot System
 
-<p align="center">
-  <img src="media/robot_platform.png" alt="Differential-drive robot platform" width="300"/>
-</p>
-
-The physical robots use:
-
-- Raspberry Pi running ROS 2
-- Arduino-based motor control
-- Wheel encoders
-- LiDAR
-
-The platform is currently used for localization and mapping, with physical multi-robot planner testing planned as the research progresses.
-
----
-
-## SLAM and Localization
-
-The robots use wheel odometry, LiDAR, and **SLAM Toolbox** to estimate their pose and build an occupancy map.
-
-An occupancy map represents the environment as a grid of free, occupied, and unknown space. In the RViz screenshots below, the **red arrows show the estimated robot pose and heading**.
-
-[Watch the SLAM demonstration](output.mp4)
-
-### Mapping Progression
-
-#### Initial Map
-
-<p align="center">
-  <img src="media/initial_map.png" alt="Initial occupancy map" width="300"/>
-</p>
-
-Initial occupancy map as the robot begins exploring the environment.
-
-#### Mapping and Loop Closure
-
-<p align="center">
-  <img src="media/half_map.png" alt="Occupancy map during mapping" width="300"/>
-</p>
-
-As the robot moves, the map develops and loop closures help correct accumulated localization drift.
-
-#### Final Map
-
-<p align="center">
-  <img src="media/final_map.png" alt="Final occupancy map" width="300"/>
-</p>
-
-Final occupancy map after the environment has been explored.
-
----
 
 ## Tech Stack
 
 - **Planning:** C++, OMPL, OMPL Control
-- **Robotics:** ROS 2, MoveIt 2, SLAM Toolbox
+- **Robotics:** ROS 2
 - **Development:** Linux/Ubuntu, CMake, Git, MATLAB
-- **Hardware:** Raspberry Pi, Arduino, LiDAR, wheel encoders
