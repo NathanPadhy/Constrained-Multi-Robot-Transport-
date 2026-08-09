@@ -51,7 +51,7 @@ to estimate its pose and operate within a mapped environment.
 
 **SLAM demonstration video goes here**
 
-[Watch the SLAM demonstration](Unititled.mov)-->
+[Watch the SLAM demonstration](output.mp4)-->
 
 ---
 
