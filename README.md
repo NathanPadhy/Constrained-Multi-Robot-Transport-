@@ -69,7 +69,7 @@ The current OMPL planner can generate constrained trajectories toward a specifie
 #### Midway Through Plan
 
 <p align="center">
-  <img src="media/non_exact/half_map.png" alt="Non-exact RRT plan midway" width="300"/>
+  <img src="media/half_plan_appx.png" alt="Non-exact RRT plan midway" width="300"/>
 </p>
 
 The planner generates valid constrained motion but has not made sufficient progress toward the desired goal configuration.
@@ -77,7 +77,7 @@ The planner generates valid constrained motion but has not made sufficient progr
 #### Final Plan
 
 <p align="center">
-  <img src="media/non_exact/final_map.png" alt="Final non-exact RRT plan" width="300"/>
+  <img src="media/final_plan_appx.png" alt="Final non-exact RRT plan" width="300"/>
 </p>
 
 Final result of the same run. The trajectory remains valid but does not converge sufficiently close to the requested goal.
@@ -89,7 +89,7 @@ Final result of the same run. The trajectory remains valid but does not converge
 #### Midway Through Plan
 
 <p align="center">
-  <img src="media/exact/half_map.png" alt="Near-exact RRT plan midway" width="300"/>
+  <img src="media/half_plan_ext.png" alt="Near-exact RRT plan midway" width="300"/>
 </p>
 
 Midway through a stronger planning run, with the robots progressing toward the desired configuration.
@@ -97,7 +97,7 @@ Midway through a stronger planning run, with the robots progressing toward the d
 #### Final Plan
 
 <p align="center">
-  <img src="media/exact/final_map.png" alt="Final near-exact RRT plan" width="300"/>
+  <img src="media/final_plan_ext.png" alt="Final near-exact RRT plan" width="300"/>
 </p>
 
 Final result of the run, showing the planner approaching or reaching the specified multi-robot goal.
