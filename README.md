@@ -15,7 +15,7 @@ SLAM Toolbox builds an **occupancy map**, where the environment is represented a
 
 ## Robot Platform
 
-<img src="media/robot_platform.png" alt="Differential-drive robot platform" width="500"/>
+<img src="media/robot_platform.png" alt="Differential-drive robot platform" width="200"/>
 
 Differential-drive mobile robot used for LiDAR, odometry, localization, and mapping experiments.
 
