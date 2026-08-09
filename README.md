@@ -9,6 +9,16 @@ Each robot uses:
 
 to estimate its pose and operate within a mapped environment.
 
+SLAM Toolbox builds an **occupancy map**, where the environment is represented as a grid. In this map, occupied regions correspond to detected obstacles such as walls and objects, while free space represents navigable areas. In the RViz screenshots below, the **red arrows indicate the robot pose**, showing the robot’s estimated position and heading as it moves through the environment.
+
+---
+
+## Robot Platform
+
+<img src="media/robot_platform.png" alt="Differential-drive robot platform" width="500"/>
+
+Differential-drive mobile robot used for LiDAR, odometry, localization, and mapping experiments.
+
 ---
 
 ## SLAM Demonstration
@@ -19,21 +29,27 @@ to estimate its pose and operate within a mapped environment.
 
 #### Initial Map
 
-![Initial RViz Map](media/initial_map.png)
+<p align="center">
+  <img src="media/initial_map.png" alt="Initial RViz map" width="300"/>
+</p>
 
-Initial LiDAR and odometry data as the robot begins mapping the environment.
+Initial occupancy map as the robot begins exploring the environment using LiDAR and wheel odometry.
 
 #### Mapping and Loop Closure
 
-![RViz Mapping Progress](media/half_map.png)
+<p align="center">
+  <img src="media/half_map.png" alt="RViz map during loop closure" width="300"/>
+</p>
 
-As the robot moves through the environment, SLAM Toolbox updates the map and uses loop closures to correct accumulated drift and improve map consistency.
+As the robot moves through the environment, SLAM Toolbox updates the occupancy map and uses loop closures to reduce accumulated drift and improve map consistency. The red arrows show the estimated robot pose during mapping.
 
 #### Final Map
 
-![Final RViz Map](media/final_map.png)
+<p align="center">
+  <img src="media/final_map.png" alt="Final RViz map" width="300"/>
+</p>
 
-Final map after completing the mapping run, showing the full explored environment with improved alignment and detail.
+Final occupancy map after the mapping run, showing the explored environment with improved alignment and detail.
 
 ---
 
