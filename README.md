@@ -42,6 +42,6 @@ Both runs use the same planar scene with 12 circular obstacles, a start at $(-5,
 
 ## Limitations and future directions
 
-- Collision checks use discrete samples and a circle enclosing the full formation. The enclosing circle can reject tight passages that the individual robot footprints could clear.
-- The simulation uses rigid-body kinematics and tangent turn-rate limits. Wheel actuation, traction, and load sharing would need to be modeled and validated for hardware execution.
-- A future forward planner would sample robot commands and infer feasible motion for the shared payload. Evaluating batches of candidate motions in parallel on the GPU could increase sampling throughput as the formation grows.
+- Collision checks use a circle enclosing the full formation. The enclosing circle can reject tight passages that the individual robot geometries could clear.
+- The simulation uses rigid-body kinematics and tangent turn-rate limits. Wheel actuation, traction, and load sharing could be tested with physical mobile robots.
+- A future forward planner would sample robot commands and infer feasible motion for the shared payload. Evaluating batches of candidate motions in parallel on the GPU could increase sampling output as the formation grows.
