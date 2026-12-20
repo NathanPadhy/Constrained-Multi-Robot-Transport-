@@ -1,137 +1,49 @@
 # Constrained Multi-Robot Transport
 
-A kinodynamic motion-planning system for cooperative transport with multiple differential-drive robots using C++, ROS 2, and OMPL.
+A kinodynamic motion-planning system for cooperative transport with multiple differential-drive robots carrying a shared rigid payload. The prototype uses a rapidly exploring random tree (RRT) to plan the payload's motion and derives each robot's trajectory from its fixed offset on the payload.
 
----
+## Motion model for robot $i$
 
-## Overview
+Let $p_p$, $v_p$, and $a_p$ be the payload center's position, velocity, and acceleration in the world frame. Robot $i$ has a fixed offset $r_i$ in the payload frame. At payload heading $\theta$, its world-frame offset is $d_i = R(\theta)r_i$. The operator $J(x,y)=(-y,x)$ rotates a planar vector by 90 degrees.
 
-This project investigates motion planning for multiple differential-drive robots carrying a shared rigid payload.
+$$
+\begin{aligned}
+p_i &= p_p + d_i \\
+v_i &= v_p + \omega Jd_i \\
+a_i &= a_p + \dot{\omega}Jd_i - \omega^2 d_i
+\end{aligned}
+$$
 
-Because each robot is nonholonomic and physically coupled through the payload, independently sampled motions must still satisfy the geometry of the overall system.
+The payload yaw rate $\omega$ contributes tangential velocity at each robot's offset. Its derivative $\dot{\omega}$ contributes tangential acceleration, and $-\omega^2 d_i$ is the centripetal acceleration.
 
-The current system uses a centralized **RRT planner in OMPL Control**. Each robot independently samples linear and angular velocity commands, while a constraint layer corrects or rejects incompatible controls before propagation.
+## Planning
 
-The planner can generate constrained trajectories and has reached exact goal states in some runs, but convergence is currently inconsistent. Current research is focused on improving control sampling using reinforcement learning.
+1. Draw a target within the **search radius** of the latest tree node and select nearby nodes as potential parents.
+2. Simulate candidate motions from those parents. At each step, check obstacle clearance and the payload's speed and yaw-rate limits, as well as each robot's speed and tangent turn-rate limits. Reject candidates as soon as a check fails.
+3. A feasible candidate can extend the tree when the payload center enters the sampled target's **target radius**. Add the shortest feasible extension. If the full batch fails to produce an extension, draw a new target and try again. The search succeeds when a feasible trajectory reaches the goal tolerance.
 
----
+## Results
 
-## Motion Planning
+Both runs use the same planar scene with 12 circular obstacles, a start at $(-5,-5)$ m, and a goal at $(10,11)$ m. The dashed blue circle shows the target search region. The purple circle shows the acceptance radius around the sampled target.
 
-For two robots, the planner uses the state:
+![Three-robot formation and RRT sampling regions on the shared 12-obstacle map](media/planner_scene.png)
 
-```text
-[x1, y1, θ1, x2, y2, θ2]
-```
+The tree clips show the search. The tracking clips replay the planned robot trajectories. Planning times are wall-clock values from the run logs.
 
-with independently sampled controls:
+### 3 robots
 
-```text
-[v1, ω1, v2, ω2]
-```
+| Tree building | Trajectory tracking | Run stats |
+| :---: | :---: | :--- |
+| <a href="media/3bot_tree.gif"><img src="media/3bot_tree.gif" alt="RRT tree building with 3 robots" width="300"></a> | <a href="media/3bot_tracking.gif"><img src="media/3bot_tracking.gif" alt="Planned trajectory playback with 3 robots" width="300"></a> | **Planning time**<br>25.03 s<br><br>**Tree nodes**<br>595<br><br>**Payload path**<br>28.36 m<br><br>**Goal error**<br>0.0834 m |
 
-The planning process is:
+### 20 robots
 
-```text
-Current State
-     ↓
-Sample Controls
-     ↓
-Constraint Projection
-     ↓
-Propagate System
-     ↓
-Expand RRT
-```
+| Tree building | Trajectory tracking | Run stats |
+| :---: | :---: | :--- |
+| <a href="media/20bot_tree.gif"><img src="media/20bot_tree.gif" alt="RRT tree building with 20 robots" width="300"></a> | <a href="media/20bot_tracking.gif"><img src="media/20bot_tracking.gif" alt="Planned trajectory playback with 20 robots" width="300"></a> | **Planning time**<br>30.62 s<br><br>**Tree nodes**<br>507<br><br>**Payload path**<br>25.87 m<br><br>**Goal error**<br>0.1274 m |
 
-### Constraint Handling
+## Limitations and future directions
 
-Because both robots carry the same rigid payload, arbitrary independently sampled velocities are not always compatible.
-
-The planner maintains the relative geometry of the robots using a **constraint projection / correction step**. The sampled robot velocities are checked to determine whether they would stretch or compress the payload. Correctable samples are minimally adjusted before propagation, while incompatible samples are rejected.
-
-The planner therefore accounts for:
-
-- Differential-drive nonholonomic motion
-- Fixed relative geometry between robots
-- Shared-payload constraints
-- Independently sampled robot controls
-- Projection and correction of incompatible velocity samples
-
----
-
-## Current Planner Results
-
-The current OMPL planner can generate constrained trajectories toward a specified multi-robot goal. Some runs converge near or within the goal tolerance, while others remain approximate.
-
-### Non-Exact Planning Run
-
-#### Midway Through Plan
-
-<p align="center">
-  <img src="media/half_plan_appx.png" alt="Non-exact RRT plan midway" width="300"/>
-</p>
-
-The planner generates valid constrained motion but has not made sufficient progress toward the desired goal configuration.
-
-#### Final Plan
-
-<p align="center">
-  <img src="media/final_plan_appx.png" alt="Final non-exact RRT plan" width="300"/>
-</p>
-
-Final result of the same run. The trajectory remains valid but does not converge sufficiently close to the requested goal.
-
----
-
-### Near-Exact / Exact Planning Run
-
-#### Midway Through Plan
-
-<p align="center">
-  <img src="media/half_plan_ext.png" alt="Near-exact RRT plan midway" width="300"/>
-</p>
-
-Midway through a stronger planning run, with the robots progressing toward the desired configuration.
-
-#### Final Plan
-
-<p align="center">
-  <img src="media/final_plan_ext.png" alt="Final near-exact RRT plan" width="300"/>
-</p>
-
-Final result of the run, showing the planner approaching or reaching the specified multi-robot goal.
-
-The difference between these outcomes motivates the current work on improving the RRT control-sampling strategy.
-
----
-
-## Current Research Direction
-
-The baseline RRT relies heavily on random control sampling. In the constrained control space, many samples provide little useful progress toward the goal.
-
-I am currently investigating **reinforcement-learning-guided control sampling** to bias the RRT toward more useful controls without replacing the underlying tree-based planner.
-
-```text
-Current State
-     ↓
-RL-Guided Sampling
-     ↓
-Constraint Projection
-     ↓
-Propagation
-     ↓
-RRT Expansion
-```
-
-The next step is to compare learned sampling against the existing random-sampling baseline.
-
----
-
-
-
-## Tech Stack
-
-- **Planning:** C++, OMPL, OMPL Control
-- **Robotics:** ROS 2
-- **Development:** Linux/Ubuntu, CMake, Git, MATLAB
+- Collision checks use discrete samples and a circle enclosing the full formation. The enclosing circle can reject tight passages that the individual robot footprints could clear.
+- The simulation uses rigid-body kinematics and tangent turn-rate limits. Wheel actuation, traction, and load sharing would need to be modeled and validated for hardware execution.
+- A future forward planner would sample robot commands and infer feasible motion for the shared payload. Evaluating batches of candidate motions in parallel on the GPU could increase sampling throughput as the formation grows.
