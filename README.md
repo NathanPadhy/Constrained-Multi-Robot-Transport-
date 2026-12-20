@@ -26,7 +26,7 @@ The payload yaw rate $\omega$ contributes tangential velocity at each robot's of
 
 Both runs use the same planar scene with 12 circular obstacles, a start at $(-5,-5)$ m, and a goal at $(10,11)$ m. The dashed blue circle shows the target search region. The purple circle shows the acceptance radius around the sampled target.
 
-<img src="media/planner_scene.png" alt="Three-robot formation and RRT sampling regions on the shared 12-obstacle map" width="500">
+<img src="media/planner_scene.png" alt="Three-robot formation and RRT sampling regions on the shared 12-obstacle map" width="700">
 
 ### 3 robots
 
